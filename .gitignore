@@ -1,0 +1,4 @@
+.env
+assets/portraits/*.jpg
+assets/portraits/*.png
+slides/

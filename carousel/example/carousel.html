@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Finances Run Themselves — ScaleShift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#08090E; --s1:#0E1219; --s2:#141922;
+    --acc:#F97316; --ag:rgba(249,115,22,0.11); --ab:rgba(249,115,22,0.28);
+    --white:#FFFFFF; --muted:#8B95A6; --dim:#4A5260;
+    --border:rgba(255,255,255,0.07);
+    --font:'Inter','Helvetica Neue',Arial,sans-serif;
+    --w:1080px; --h:1350px;
+    --bg-img: url('../../.claude/skills/carousel/assets/graphics/slide-background.png');
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#020306; font-family:var(--font); }
+
+  .slide {
+    width:var(--w); height:var(--h);
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column;
+    margin:40px auto; box-shadow:0 12px 80px rgba(0,0,0,0.8);
+    /* AI-generated background, blurred behind a dark overlay */
+    background:
+      linear-gradient(rgba(8,9,14,0.75), rgba(8,9,14,0.75)),
+      var(--bg-img) center / cover no-repeat;
+  }
+
+  .acc { color:var(--acc); }
+  .eyebrow {
+    font-size:12px; font-weight:800; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--acc); display:block; margin-bottom:16px;
+  }
+
+  .ss {
+    border-radius:18px; background:var(--s1);
+    border:1px solid var(--ab);
+    box-shadow:0 4px 48px var(--ag), inset 0 1px 0 rgba(255,255,255,0.04);
+    overflow:hidden; position:relative;
+  }
+  .ss > img { width:100%; height:100%; display:block; }
+
+  /* Floating logo — frameless, orange glow */
+  .logo-float {
+    position:absolute; z-index:20; pointer-events:none;
+    filter: drop-shadow(0 0 20px rgba(249,115,22,0.28)) drop-shadow(0 0 6px rgba(255,255,255,0.08));
+  }
+
+  /* Stronger glow for cover logos */
+  .s-cover .logo-float {
+    filter: drop-shadow(0 0 32px rgba(249,115,22,0.55)) drop-shadow(0 0 64px rgba(249,115,22,0.25)) drop-shadow(0 0 8px rgba(255,255,255,0.12));
+  }
+
+  /* Chalk swipe arrow */
+  .chalk-arrow {
+    position:absolute; z-index:24;
+    bottom:68px; right:68px;
+    width:170px; height:auto;
+    opacity:0.80; pointer-events:none;
+  }
+
+  .wm {
+    position:absolute; font-size:240px; font-weight:900;
+    color:rgba(249,115,22,0.04); line-height:1; letter-spacing:-0.06em;
+    user-select:none; pointer-events:none;
+  }
+
+  /* Corner branding */
+  .bb-tl, .bb-tr, .bb-bl {
+    position:absolute; z-index:26;
+    font-size:13px; font-weight:700; color:#FFFFFF;
+    letter-spacing:0.06em; text-transform:uppercase; pointer-events:none;
+  }
+  .bb-tl { top:46px; left:76px; }
+  .bb-tr { top:46px; right:76px; }
+  .bb-bl { bottom:46px; left:76px; }
+
+  /* ═══ SLIDE 1 · COVER ═══ */
+  .s-cover { overflow:hidden; }
+  .s-cover .pglow {
+    position:absolute; bottom:-40px; left:-40px;
+    width:960px; height:960px; z-index:0; pointer-events:none;
+    background:radial-gradient(circle at 24% 82%, rgba(249,115,22,0.20) 0%, transparent 48%);
+  }
+  .s-cover .ct {
+    position:absolute; z-index:3; top:300px; left:84px; right:84px;
+  }
+  .s-cover h1 {
+    font-size:118px; font-weight:900; line-height:0.91;
+    color:var(--white); letter-spacing:-0.046em; margin-bottom:26px;
+  }
+  .s-cover .sub {
+    font-size:26px; font-weight:400; color:var(--white); line-height:1.5; max-width:600px;
+  }
+  .s-cover .pf { position:absolute; bottom:0; left:0; z-index:1; }
+  .s-cover .pf img {
+    height:930px; width:auto; display:block;
+    object-fit:contain; object-position:bottom left;
+  }
+  .s-cover .vig {
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:linear-gradient(to right, transparent 0%, transparent 38%, rgba(3,4,8,0.45) 65%, rgba(3,4,8,0.75) 100%);
+  }
+
+  /* ═══ SLIDE 2 · PROBLEM ═══ */
+  /* No acc-rule, no eyebrow — h2 starts at 300px */
+  .s-problem { padding:300px 84px 88px; justify-content:flex-start; gap:40px; }
+  .s-problem h2 {
+    font-size:104px; font-weight:900; line-height:1.0;
+    color:var(--white); letter-spacing:-0.04em;
+  }
+  .s-problem .body { font-size:34px; font-weight:400; line-height:1.65; color:var(--white); }
+  .s-problem .body p { margin-bottom:20px; }
+  .s-problem .body p:last-child { margin-bottom:0; }
+
+  /* ═══ STEP SLIDES 3–5 — no eyebrow, h3 at 300px ═══ */
+  .s-step { padding:300px 76px 0; gap:20px; }
+  .s-step .th { flex-shrink:0; }
+  .s-step .th h3 {
+    font-size:72px; font-weight:900; line-height:1.04;
+    color:var(--white); letter-spacing:-0.036em; margin-bottom:16px;
+  }
+  .s-step .th .body { font-size:26px; font-weight:400; line-height:1.65; color:var(--white); }
+  .s-step .sf { flex:1; padding:20px 0 80px; display:flex; align-items:flex-start; }
+  .s-step .sf .ss { flex:1; }
+  .s-step .wm { top:28px; right:48px; }
+
+  .s-step.s3 .sf .ss { flex:none; width:100%; height:460px; }
+  .s-step.s3 .sf .ss > img { object-fit:cover; object-position:left top; }
+
+  /* Slide 4 — smaller screenshot centered; cover fills container so border-radius clips image corners */
+  .s-step.s4 .sf { justify-content:center; }
+  .s-step.s4 .sf .ss { flex:none; width:90%; height:520px; }
+  .s-step.s4 .sf .ss > img { object-fit:cover; object-position:center center; }
+
+  .s-step.s5 .sf .ss { flex:none; width:100%; height:460px; }
+  .s-step.s5 .sf .ss > img { object-fit:cover; object-position:center center; }
+
+  /* ═══ SLIDE 6 · FLOW ═══ */
+  .s-flow { padding:300px 80px 80px; gap:20px; }
+  .s-flow h3 {
+    font-size:68px; font-weight:900; line-height:1.04;
+    color:var(--white); letter-spacing:-0.036em; margin-bottom:14px;
+  }
+  .s-flow .body { font-size:26px; line-height:1.65; color:var(--white); }
+  .flow { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; padding:24px 0 60px; }
+  .frow { display:flex; align-items:center; gap:36px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .frow:last-child { border-bottom:none; }
+  .fnum { font-size:100px; font-weight:900; color:var(--acc); line-height:1; width:108px; flex-shrink:0; letter-spacing:-0.05em; }
+  .frow .ft  { font-size:28px; font-weight:700; color:var(--white); line-height:1.2; }
+  .frow .fsb { font-size:18px; color:var(--muted); margin-top:6px; line-height:1.4; }
+
+  /* ═══ SLIDE 7 · DASHBOARD ═══ */
+  .s-dual { padding:300px 76px 0; gap:20px; }
+  .s-dual .th { flex-shrink:0; }
+  .s-dual .th h3 {
+    font-size:70px; font-weight:900; line-height:1.04;
+    color:var(--white); letter-spacing:-0.036em; margin-bottom:16px;
+  }
+  .s-dual .th .body { font-size:26px; font-weight:400; line-height:1.65; color:var(--white); }
+  .s-dual .wm { top:28px; right:48px; }
+  .s-dual .stack { flex:1; position:relative; padding-bottom:80px; }
+  .s-dual .stack .ss {
+    position:absolute; width:900px; height:270px;
+    box-shadow:0 16px 56px rgba(0,0,0,0.75), 0 0 40px var(--ag);
+  }
+  .s-dual .stack .ss:nth-child(1) { top:40px; left:0; transform:rotate(-1.8deg); z-index:1; }
+  .s-dual .stack .ss:nth-child(2) { top:237px; left:22px; transform:rotate(1.4deg); z-index:2; }
+  .s-dual .stack .ss > img { object-fit:cover; object-position:top left; }
+
+  /* ═══ SLIDE 8 · CTA ═══ */
+  /* Reduced gap after removing the rule, body text closer to headline */
+  .s-cta { justify-content:center; gap:28px; padding:80px; }
+  .s-cta .glow {
+    position:absolute; top:44%; left:50%; transform:translate(-50%,-50%);
+    width:820px; height:820px;
+    background:radial-gradient(circle, rgba(249,115,22,0.1) 0%, transparent 62%);
+    pointer-events:none;
+  }
+  .s-cta .lbl {
+    position:absolute; top:80px; left:80px; z-index:1;
+    font-size:14px; font-weight:800; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--acc);
+  }
+  .s-cta h2 {
+    font-size:110px; font-weight:900; line-height:0.94;
+    color:var(--white); letter-spacing:-0.044em; position:relative; z-index:1;
+  }
+  .s-cta .body { font-size:30px; line-height:1.6; color:var(--white); max-width:860px; position:relative; z-index:1; }
+  .s-cta .cta-bottom {
+    position:absolute; bottom:80px; left:80px;
+    display:flex; flex-direction:column; gap:14px; z-index:1;
+  }
+  /* Slightly smaller handle */
+  .s-cta .ch { font-size:24px; font-weight:700; color:var(--acc); }
+  .s-cta .cs { font-size:20px; color:var(--dim); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ SLIDE 1 · COVER ═══════════════════ -->
+<section class="slide s-cover">
+  <div class="pglow"></div>
+
+  <span class="bb-tl">Karlis Leilands</span>
+  <span class="bb-tr">@your.handle</span>
+  <span class="bb-bl">scaleshift.io</span>
+
+  <div class="ct">
+    <h1>My <span class="acc">Finances</span><br>Run Themselves</h1>
+    <p class="sub">4 automations. Every invoice, expense, and client payment. Zero manual work.</p>
+  </div>
+
+  <!-- Logos — centred in blank space right of portrait (portrait ~x490, right edge x1080, centre ~x785) -->
+  <img class="logo-float" style="right:200px; top:670px; width:160px; transform:rotate(-5deg);"
+    src="../../.claude/skills/carousel/assets/logo_pngs/logo-claude.png" alt="Claude">
+  <img class="logo-float" style="right:350px; top:830px; width:150px; transform:rotate(-3deg);"
+    src="../../.claude/skills/carousel/assets/logo_pngs/logo_sheets.png" alt="Sheets">
+  <img class="logo-float" style="right:200px; top:1010px; width:160px; transform:rotate(7deg);"
+    src="../../.claude/skills/carousel/assets/logo_pngs/logo-wise.webp" alt="Wise">
+
+  <div class="pf">
+    <img src="../../.claude/skills/carousel/assets/portraits/your-portrait.png" alt="Karlis">
+  </div>
+  <div class="vig"></div>
+
+  <img class="chalk-arrow" src="../../.claude/skills/carousel/assets/graphics/chalk-arrow.png" alt="">
+</section>
+
+
+<!-- ═══════════════════ SLIDE 2 · PROBLEM ═══════════════════ -->
+<section class="slide s-problem">
+  <span class="bb-tl">Karlis Leilands</span>
+  <span class="bb-tr">@your.handle</span>
+  <span class="bb-bl">scaleshift.io</span>
+
+  <h2>My finances<br>as a founder<br>were a <span class="acc">mess</span>.</h2>
+  <div class="body">
+    <p>⟶ Lost invoices. Forgotten expenses. P&amp;L guesswork at tax time.</p>
+    <p>⟶ I built the infrastructure I couldn't find anywhere else.</p>
+    <p>⟶ 4 systems. Fully connected. Here's every piece.</p>
+  </div>
+
+  <img class="chalk-arrow" src="../../.claude/skills/carousel/assets/graphics/chalk-arrow.png" alt="">
+</section>
+
+
+<!-- ═══════════════════ SLIDE 3 · INVOICE ORGANISER ═══════════════════ -->
+<section class="slide s-step s3">
+  <div class="wm">01</div>
+
+  <span class="bb-tl">Karlis Leilands</span>
+  <span class="bb-tr">@your.handle</span>
+  <span class="bb-bl">scaleshift.io</span>
+
+  <div class="th">
+    <h3>Drop a PDF.<br>It <span class="acc">sorts itself.</span></h3>
+    <div class="body">
+      Drop any invoice into Drive. Claude extracts vendor, date, amount, then sorts into the right month folder and logs it to Sheets.
+    </div>
+  </div>
+
+  <div class="sf">
+    <div class="ss">
+      <img src="../../.claude/skills/carousel/assets/screenshots/drivefinancesscreenshot.png" alt="Drive invoices">
+    </div>
+  </div>
+
+  <!-- Google Drive — bigger, overlapping screenshot corner -->
+  <img class="logo-float" style="right:56px; bottom:275px; width:215px; transform:rotate(-6deg);"
+    src="../../.claude/skills/carousel/assets/logo_pngs/logo-googledrive.png" alt="Drive">
+
+  <img class="chalk-arrow" src="../../.claude/skills/carousel/assets/graphics/chalk-arrow.png" alt="">
+</section>
+
+
+<!-- ═══════════════════ SLIDE 4 · DAILY SPENDING TRACKER ═══════════════════ -->
+<section class="slide s-step s4">
+  <div class="wm">02</div>
+
+  <span class="bb-tl">Karlis Leilands</span>
+  <span class="bb-tr">@your.handle</span>
+  <span class="bb-bl">scaleshift.io</span>
+
+  <div class="th">
+    <h3>I log daily expenses<br>with my <span class="acc">voice.</span></h3>
+    <div class="body">
+      Text or voice note a Telegram bot from anywhere. Whisper transcribes → GPT classifies → row appended to Finance Sheet in seconds.
+    </div>
+  </div>
+
+  <div class="sf">
+    <div class="ss">
+      <img src="../../.claude/skills/carousel/assets/screenshots/telegramscreenshot.png" alt="Telegram bot">
+    </div>
+  </div>
+
+  <!-- Telegram — screenshot bottom is at ~238px from slide bottom (520px tall); protrude 23px below like slides 03/05 -->
+  <img class="logo-float" style="right:100px; bottom:165px; width:200px; transform:rotate(5deg);"
+    src="../../.claude/skills/carousel/assets/logo_pngs/logo-telegram.png" alt="Telegram">
+
+  <img class="chalk-arrow" src="../../.claude/skills/carousel/assets/graphics/chalk-arrow.png" alt="">
+</section>
+
+
+<!-- ═══════════════════ SLIDE 5 · BUSINESS REVENUE ═══════════════════ -->
+<section class="slide s-step s5">
+  <div class="wm">03</div>
+
+  <span class="bb-tl">Karlis Leilands</span>
+  <span class="bb-tr">@your.handle</span>
+  <span class="bb-bl">scaleshift.io</span>
+
+  <div class="th">
+    <h3><span class="acc">Wise</span> tracks<br>business expenses.</h3>
+    <div class="body">
+      I use Wise API to track my client payments, subscriptions and transfers. All of that data is funnelled into my dashboard.
+    </div>
+  </div>
+
+  <div class="sf">
+    <div class="ss">
+      <img src="../../.claude/skills/carousel/assets/screenshots/wise_transactions.jpg" alt="Wise transactions">
+    </div>
+  </div>
+
+  <!-- Wise — bigger, overlapping screenshot -->
+  <img class="logo-float" style="right:56px; bottom:275px; width:175px; transform:rotate(-8deg);"
+    src="../../.claude/skills/carousel/assets/logo_pngs/logo-wise.webp" alt="Wise">
+
+  <img class="chalk-arrow" src="../../.claude/skills/carousel/assets/graphics/chalk-arrow.png" alt="">
+</section>
+
+
+
+<!-- ═══════════════════ SLIDE 7 · LIFE DASHBOARD ═══════════════════ -->
+<section class="slide s-dual">
+  <div class="wm">04</div>
+
+  <span class="bb-tl">Karlis Leilands</span>
+  <span class="bb-tr">@your.handle</span>
+  <span class="bb-bl">scaleshift.io</span>
+
+  <div class="th">
+    <h3>One <span class="acc">dashboard.</span><br>Every number.</h3>
+    <div class="body">
+      Daily sync pulls Wise, daily spend, even stuff like fitness and lifestyle (which I track separately). The sync runs every morning.
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="ss">
+      <img src="../../.claude/skills/carousel/assets/screenshots/dashboardbusinessview.png" alt="Business view">
+    </div>
+    <div class="ss">
+      <img src="../../.claude/skills/carousel/assets/screenshots/dashboardpersonalspending.png" alt="Personal spending view">
+    </div>
+  </div>
+
+  <img class="chalk-arrow" src="../../.claude/skills/carousel/assets/graphics/chalk-arrow.png" alt="">
+</section>
+
+
+<!-- ═══════════════════ SLIDE 8 · CTA ═══════════════════ -->
+<section class="slide s-cta">
+  <div class="glow"></div>
+  <span class="lbl">It's all yours.</span>
+  <h2>Get the same<br><span class="acc">system.</span></h2>
+  <p class="body">Every Claude skill in this stack is free. Get the full workflow at scaleshift.io/resources (link in bio).</p>
+  <div class="cta-bottom">
+    <p class="ch">@your.handle</p>
+    <p class="cs">scaleshift.io</p>
+  </div>
+</section>
+
+</body>
+</html>
